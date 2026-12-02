@@ -3,6 +3,7 @@ import {
   address,
   getAddressEncoder,
   getProgramDerivedAddress,
+  isAddress,
 } from "@solana/addresses";
 
 export const PHOENIX_PROGRAM_ID = "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih";
@@ -28,4 +29,9 @@ export async function deriveTraderAccount(
     ],
   });
   return pda;
+}
+
+/** True when `value` is a base58 Solana address (32 bytes). Checked before any lookup. */
+export function isWalletAddress(value: string): boolean {
+  return isAddress(value);
 }

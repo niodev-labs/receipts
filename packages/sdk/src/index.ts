@@ -12,4 +12,4 @@ export {
   type SignatureInfo,
   SolanaRpc,
 } from "./rpc.ts";
-export { deriveTraderAccount, PHOENIX_PROGRAM_ID } from "./traderAccounts.ts";
+export { deriveTraderAccount, isWalletAddress, PHOENIX_PROGRAM_ID } from "./traderAccounts.ts";
