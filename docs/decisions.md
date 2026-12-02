@@ -30,3 +30,11 @@ One line per choice, with the reason. Newest at the bottom of each section.
 - **The recomputed numbers are reported, the program's are compared.** When they disagree the report fails and lists both; neither is preferred quietly.
 - **Funding counts once, at settlement.** `TraderFundingSettled` and the `PnL` event's `funding_payment` carry the same amount in the same instruction, so only the settlement event is summed.
 - **`esbuild` 0.28.2** (verifier, dev): bundles the private `@receipts/sdk` into the CLI so the published package runs on its own. The library entry point is still built with `tsc`.
+
+## Web
+
+- **`next` 16.4.6** (web): App Router with server components, so a profile renders from the verifier's report without shipping it to the browser. Latest release older than two weeks.
+- **`react` / `react-dom` 19.1.10** (web): the React line Next 16 is built against.
+- **`@types/react` / `@types/react-dom` 19.3.0** (web, dev): types for the same React line.
+- **No CSS framework or component library.** One stylesheet and CSS modules cover a table-heavy page; every extra dependency is something a reviewer has to trust.
+- **The web app imports the verifier as TypeScript source** (tsconfig `paths` plus `transpilePackages`), so the page runs exactly the code the CLI runs and needs no build step in between.
