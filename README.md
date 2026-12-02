@@ -3,7 +3,7 @@
 **Proof, not screenshots.** Verified PnL for Solana perps traders, recomputed from raw on-chain data.
 
 > Built during the [Solana Perps & Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) (December 2026).
-> **Status:** the verifier and its CLI work on real mainnet wallets. The web profile and receipt pages are not built yet. The [checklist](#status) is the source of truth for what works today.
+> **Status:** the verifier, its CLI and the web profile work on real mainnet wallets. Shareable receipt pages are not built yet. The [checklist](#status) is the source of truth for what works today.
 
 ---
 
@@ -86,13 +86,15 @@ receipts/
 ├── packages/
 │   ├── verifier/   # decode, rebuild positions, compute PnL, cross-check; no network in the core
 │   └── sdk/        # Solana RPC and Phoenix API access, history fetching
+├── apps/
+│   └── web/        # Next.js: wallet look-up and profile pages
 ├── scripts/        # find real Phoenix traders, save their history as test fixtures
 └── docs/           # research notes, decisions, progress log
 ```
 
-The web app (profiles, receipt pages, preview images) will live in `apps/web` once it exists.
+The web app stores each looked-up wallet's raw history (transactions and API rows) on disk and runs the verifier on it for every page view. It never stores computed PnL, so a fix to the verifier changes every profile at once.
 
-**Stack:** TypeScript (strict), pnpm workspaces, Vitest, Biome. Amounts are `bigint` end to end.
+**Stack:** TypeScript (strict), pnpm workspaces, Next.js 16, Vitest, Biome. Amounts are `bigint` end to end.
 
 ## Getting started
 
@@ -104,10 +106,19 @@ export SOLANA_RPC_URL=<your-rpc-url>   # optional; the public endpoint works, sl
 pnpm test
 ```
 
+Run the web app and open http://localhost:3000:
+
+```bash
+pnpm --filter @receipts/web dev
+```
+
+The first look-up of a wallet fetches its history live, with progress on the page; later views read the stored copy and render instantly.
+
 | Variable | What it is |
 | --- | --- |
 | `SOLANA_RPC_URL` | Mainnet RPC endpoint. Public endpoints rate-limit fast; use a dedicated one. |
 | `PHOENIX_API_URL` | Defaults to `https://perp-api.phoenix.trade` |
+| `RECEIPTS_DATA_DIR` | Where the web app stores looked-up wallets. Defaults to `apps/web/.data/wallets`. |
 
 ## Status
 
@@ -118,10 +129,10 @@ Working today:
 - [x] Cross-check against Phoenix's trade-history API, matched by fill ID
 - [x] `receipts-verify` CLI with a table, `--json` output and a non-zero exit code on any mismatch
 - [x] Golden tests on the full history of two mainnet wallets (28 fills, five markets)
+- [x] Web profile: look up any wallet, see every position with its fills and transaction links, losers included, and whether the history verified
 
 Next:
 
-- [ ] Web profile with the full history, losers included
 - [ ] Public receipt page per position, with a preview image for X
 - [ ] Verifier published on npm, so `npx` works without cloning
 - [ ] Collateral-balance check, fixtures for flips, liquidations and maker rebates
@@ -132,6 +143,8 @@ Next:
 - **Correctness depends on decoding.** If we decode an event wrong, the number is wrong. The cross-check exists to catch that.
 - **Maker fills are found through the API.** A position opened and closed only by maker fills, and left out of the API entirely, would not be detected yet. A collateral-balance check that closes this gap is planned.
 - **Default account only.** Trader PDA index 0, subaccount 0. Isolated subaccounts are not read.
+- **The web app needs a long-running server.** Wallet histories are fetched in the background and stored on local disk, so it runs with `next start` on a normal host, not on serverless functions. A refresh refetches the whole history.
+- **Open positions show realized PnL only.** Unrealized PnL needs a mark price, which is not on chain in a form the verifier can check yet.
 - **Not covered by fixtures yet:** flips, liquidations and maker rebates. The verifier fails loudly on shapes it has not seen rather than guess.
 - **Availability.** Phoenix is not available in some jurisdictions under its terms of use. Receipts only reads public on-chain data and does not place trades.
 - **Not financial advice.** Past PnL says nothing about future results. Do not copy anyone's trades because of a receipt.
