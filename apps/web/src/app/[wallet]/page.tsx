@@ -17,9 +17,7 @@ function shortAddress(address: string): string {
 export async function generateMetadata({ params }: PageProps<"/[wallet]">): Promise<Metadata> {
   const { wallet } = await params;
   return {
-    title: isWalletAddress(wallet)
-      ? `${shortAddress(wallet)}: verified Phoenix PnL | Receipts`
-      : "Receipts",
+    title: isWalletAddress(wallet) ? `${shortAddress(wallet)} on Phoenix | Receipts` : "Receipts",
   };
 }
 

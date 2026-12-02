@@ -283,6 +283,10 @@
 }
 
 @media (max-width: 640px) {
+  .totalMain {
+    grid-column: 1 / -1;
+  }
+
   .positionSummary {
     grid-template-columns: 1fr auto;
     gap: 2px 12px;
