@@ -1,4 +1,10 @@
-import { DEFAULT_PHOENIX_API_URL, fetchTraderHistory, PhoenixApi, rpcFromEnv } from "@receipts/sdk";
+import {
+  DEFAULT_PHOENIX_API_URL,
+  fetchJupiterHistory,
+  fetchTraderHistory,
+  PhoenixApi,
+  rpcFromEnv,
+} from "@receipts/sdk";
 import { writeStoredWallet } from "./walletStore";
 
 export interface SyncJob {
@@ -14,6 +20,10 @@ interface SyncState {
   queue: Promise<void>;
 }
 
+// Every transaction is one RPC call, about 0.4s apart on the public endpoint,
+// and syncs run one at a time, so one very active wallet would hold the queue for hours.
+const MAX_TRANSACTIONS = Number(process.env.RECEIPTS_MAX_TRANSACTIONS ?? 3000);
+
 // Kept on globalThis so the dev server's module reloads do not drop running jobs.
 const globalSync = globalThis as { receiptsSync?: SyncState };
 globalSync.receiptsSync ??= { jobs: new Map(), queue: Promise.resolve() };
@@ -23,10 +33,17 @@ async function runSync(job: SyncJob): Promise<void> {
   job.status = "running";
   try {
     const api = new PhoenixApi(process.env.PHOENIX_API_URL ?? DEFAULT_PHOENIX_API_URL);
-    const history = await fetchTraderHistory(rpcFromEnv(), api, job.wallet, (message) => {
-      job.progress.push(message);
+    const rpc = rpcFromEnv();
+    const history = await fetchTraderHistory(rpc, api, job.wallet, (message) => {
+      job.progress.push(`Phoenix: ${message}`);
     });
-    await writeStoredWallet(job.wallet, history);
+    const jupiter = await fetchJupiterHistory(
+      rpc,
+      job.wallet,
+      (message) => job.progress.push(`Jupiter Perps: ${message}`),
+      MAX_TRANSACTIONS,
+    );
+    await writeStoredWallet(job.wallet, history, jupiter);
     job.status = "done";
   } catch (error) {
     job.status = "failed";

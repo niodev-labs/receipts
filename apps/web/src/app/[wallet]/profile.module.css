@@ -116,12 +116,43 @@
   margin-top: 40px;
 }
 
-.section h2 {
+.venue {
+  margin-top: 40px;
+}
+
+.venueHeader {
+  margin-bottom: 16px;
+}
+
+.venueHeader h2 {
+  margin: 0 0 2px;
+  font-size: 22px;
+}
+
+.venueHeader p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.venueHeader a {
+  color: var(--muted);
+}
+
+.inactive {
+  margin: 32px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.section h2,
+.section h3 {
   margin: 0 0 4px;
   font-size: 18px;
 }
 
-.section h2 .muted {
+.section h2 .muted,
+.section h3 .muted {
   font-weight: 400;
   font-size: 14px;
 }

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildProfile } from "./profile";
+import { buildPhoenixProfile } from "./profile";
 import { findReceipt, receiptShareText, shareOnXUrl } from "./receipt";
 import { loadFixtureHistory } from "./testFixtures";
 
 const COP5 = "Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6xxRp";
-const profile = buildProfile(COP5, "2026-12-02T00:00:00.000Z", loadFixtureHistory(COP5));
+const profile = buildPhoenixProfile(COP5, "2026-12-02T00:00:00.000Z", loadFixtureHistory(COP5));
 
 function receiptFor(net: string) {
   const position = profile.positions.find((p) => p.net === net);

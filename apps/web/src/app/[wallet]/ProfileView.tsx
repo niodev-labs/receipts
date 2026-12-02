@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Profile, ProfilePosition } from "@/lib/profile";
+import { type Profile, type ProfilePosition, VENUE_NAMES, type Venue } from "@/lib/profile";
 import { receiptPath } from "@/lib/receipt";
 import styles from "./profile.module.css";
 
-export const solscan = (kind: "tx" | "account", id: string) => `https://solscan.io/${kind}/${id}`;
+export // Jupiter charges a borrow fee where Phoenix settles funding; both are signed amounts.
+const FUNDING_LABEL: Record<Venue, string> = { phoenix: "Funding", jupiter: "Borrow fees" };
+
+const solscan = (kind: "tx" | "account", id: string) => `https://solscan.io/${kind}/${id}`;
 
 export function VerificationPanel({ profile }: { profile: Profile }) {
   const { checks } = profile;
@@ -18,18 +21,13 @@ export function VerificationPanel({ profile }: { profile: Profile }) {
         {profile.verified ? "Verified" : "Not verified"}
       </p>
       {profile.verified ? (
-        <p>
-          All {checks.fills} fills were rebuilt from raw Solana transactions. Every position
-          transition matches the PnL records Phoenix writes on chain
-          {checks.apiMatched !== null &&
-            `, and all ${checks.apiMatched} fills match Phoenix's own trade history`}
-          .
-        </p>
+        <p>{checks.summary}</p>
       ) : (
         <>
           <p>
-            The rebuilt history does not fully agree with Phoenix. The numbers below are what the
-            verifier recomputed; every disagreement is listed.
+            The rebuilt history does not fully agree with {VENUE_NAMES[profile.venue]}'s own
+            records. The numbers below are what the verifier recomputed; every disagreement is
+            listed.
           </p>
           <ul className={styles.problems}>
             {checks.problems.map((problem) => (
@@ -67,14 +65,14 @@ function Totals({ profile }: { profile: Profile }) {
         <dd className="num">{totals.fees}</dd>
       </div>
       <div>
-        <dt>Funding</dt>
+        <dt>{FUNDING_LABEL[profile.venue]}</dt>
         <dd className="num">{totals.funding}</dd>
       </div>
     </dl>
   );
 }
 
-export function PositionDetails({ position }: { position: ProfilePosition }) {
+export function PositionDetails({ venue, position }: { venue: Venue; position: ProfilePosition }) {
   return (
     <>
       <dl className={styles.breakdown}>
@@ -87,14 +85,12 @@ export function PositionDetails({ position }: { position: ProfilePosition }) {
           <dd className="num">{position.fees}</dd>
         </div>
         <div>
-          <dt>Funding</dt>
+          <dt>{FUNDING_LABEL[venue]}</dt>
           <dd className="num">{position.funding}</dd>
         </div>
         <div>
           <dt>Largest size</dt>
-          <dd className="num">
-            {position.peakSize} {position.market}
-          </dd>
+          <dd className="num">{position.peakSize}</dd>
         </div>
       </dl>
       <div className={styles.fillsScroll}>
@@ -134,7 +130,7 @@ export function PositionDetails({ position }: { position: ProfilePosition }) {
   );
 }
 
-function PositionRow({ wallet, position }: { wallet: string; position: ProfilePosition }) {
+function PositionRow({ profile, position }: { profile: Profile; position: ProfilePosition }) {
   return (
     <details className={styles.position}>
       <summary className={styles.positionSummary}>
@@ -152,59 +148,115 @@ function PositionRow({ wallet, position }: { wallet: string; position: ProfilePo
         </span>
       </summary>
       <div className={styles.positionBody}>
-        <PositionDetails position={position} />
+        <PositionDetails venue={profile.venue} position={position} />
         <p className={styles.receiptLink}>
-          <Link href={receiptPath(wallet, position.id)}>Open the receipt for this position</Link>
+          <Link href={receiptPath(profile.wallet, position.id)}>
+            Open the receipt for this position
+          </Link>
         </p>
       </div>
     </details>
   );
 }
 
-export function ProfileView({ profile, children }: { profile: Profile; children: ReactNode }) {
-  const synced = `${profile.syncedAt.slice(0, 16).replace("T", " ")} UTC`;
+function AccountsLine({ profile }: { profile: Profile }) {
+  const [first] = profile.accounts;
+  if (profile.venue === "phoenix" && first !== undefined) {
+    return (
+      <p className="muted">
+        Trader account{" "}
+        <a className="num" href={solscan("account", first)}>
+          {first}
+        </a>
+      </p>
+    );
+  }
+  return (
+    <p className="muted">
+      {profile.accounts.length} position accounts:{" "}
+      {profile.accounts.map((account, i) => (
+        <span key={account}>
+          {i > 0 && ", "}
+          <a className="num" href={solscan("account", account)}>
+            {account.slice(0, 6)}…
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+export function VenueSection({ profile }: { profile: Profile }) {
+  const venue = VENUE_NAMES[profile.venue];
+  return (
+    <section className={styles.venue} aria-label={venue}>
+      <header className={styles.venueHeader}>
+        <h2>{venue}</h2>
+        <AccountsLine profile={profile} />
+      </header>
+      <VerificationPanel profile={profile} />
+      <Totals profile={profile} />
+      <section className={styles.section}>
+        <h3>
+          Positions <span className="muted">{profile.positions.length}, newest first</span>
+        </h3>
+        <p className="muted">
+          Every position this wallet opened on {venue}, winners and losers. Open one to see its
+          trades and the transactions they came from.
+        </p>
+        <div className={styles.positions}>
+          {profile.positions.map((position) => (
+            <PositionRow key={position.id} profile={profile} position={position} />
+          ))}
+        </div>
+      </section>
+    </section>
+  );
+}
+
+export function ProfileView({
+  wallet,
+  syncedAt,
+  active,
+  inactive,
+  children,
+}: {
+  wallet: string;
+  syncedAt: string;
+  /** Venues where the wallet traded. */
+  active: Profile[];
+  /** Venue names with no trades, or not fetched yet, as one-line notes. */
+  inactive: string[];
+  children: ReactNode;
+}) {
+  const synced = `${syncedAt.slice(0, 16).replace("T", " ")} UTC`;
   return (
     <main className="page">
       <p className={styles.crumb}>
-        <Link href="/">Receipts</Link> / Phoenix perps
+        <Link href="/">Receipts</Link> / perps history
       </p>
       <header className={styles.header}>
-        <h1 className={`${styles.title} num`}>{profile.wallet}</h1>
-        <p className="muted">
-          Trader account{" "}
-          <a className="num" href={solscan("account", profile.traderAccount)}>
-            {profile.traderAccount}
-          </a>
-        </p>
+        <h1 className={`${styles.title} num`}>{wallet}</h1>
       </header>
 
-      {profile.checks.fills === 0 && profile.checks.problems.length === 0 ? (
+      {active.length === 0 && (
         <section className={styles.panel}>
-          <p className={styles.status}>No Phoenix trades</p>
+          <p className={styles.status}>No perps trades found</p>
           <p>
-            This wallet's default Phoenix trader account has no fills, so there is nothing to
-            verify. Isolated subaccounts are not read yet.
+            This wallet has no trades on Phoenix (default trader account) or Jupiter Perps, so there
+            is nothing to verify.
           </p>
         </section>
-      ) : (
-        <>
-          <VerificationPanel profile={profile} />
-          <Totals profile={profile} />
-          <section className={styles.section}>
-            <h2>
-              Positions <span className="muted">{profile.positions.length}, newest first</span>
-            </h2>
-            <p className="muted">
-              Every position this wallet opened on Phoenix, winners and losers. Open one to see its
-              fills and the transactions they came from.
-            </p>
-            <div className={styles.positions}>
-              {profile.positions.map((position) => (
-                <PositionRow key={position.id} wallet={profile.wallet} position={position} />
-              ))}
-            </div>
-          </section>
-        </>
+      )}
+      {active.map((profile) => (
+        <VenueSection key={profile.venue} profile={profile} />
+      ))}
+      {inactive.length > 0 && active.length > 0 && (
+        <ul className={`${styles.inactive} muted`}>
+          {inactive.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
       )}
 
       <section className={styles.section}>
@@ -214,7 +266,7 @@ export function ProfileView({ profile, children }: { profile: Profile; children:
           get the same result without trusting this site:
         </p>
         <pre className={styles.command}>
-          <code>pnpm --filter @receipts/verifier verify {profile.wallet}</code>
+          <code>pnpm --filter @receipts/verifier verify {wallet}</code>
         </pre>
       </section>
 

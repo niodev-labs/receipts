@@ -2,15 +2,9 @@ import { isWalletAddress } from "@receipts/sdk";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { buildProfile, shortAddress } from "@/lib/profile";
-import {
-  findReceipt,
-  type Receipt,
-  receiptHeadline,
-  receiptShareText,
-  shareOnXUrl,
-} from "@/lib/receipt";
-import { readStoredWallet } from "@/lib/walletStore";
+import { shortAddress, VENUE_NAMES } from "@/lib/profile";
+import { type Receipt, receiptHeadline, receiptShareText, shareOnXUrl } from "@/lib/receipt";
+import { findWalletReceipt, loadWalletProfiles } from "@/lib/walletProfiles";
 import { PositionDetails, VerificationPanel } from "../ProfileView";
 import profileStyles from "../profile.module.css";
 import styles from "./receipt.module.css";
@@ -19,9 +13,8 @@ export const dynamic = "force-dynamic";
 
 async function loadReceipt(wallet: string, position: string): Promise<Receipt | null> {
   if (!isWalletAddress(wallet)) return null;
-  const stored = await readStoredWallet(wallet);
-  if (stored === null) return null;
-  return findReceipt(buildProfile(wallet, stored.syncedAt, stored.history), position);
+  const profiles = await loadWalletProfiles(wallet);
+  return profiles === null ? null : findWalletReceipt(profiles, position);
 }
 
 export async function generateMetadata({
@@ -45,8 +38,9 @@ export default async function ReceiptPage({ params }: PageProps<"/[wallet]/[posi
   if (!isWalletAddress(wallet)) notFound();
   // A receipt link to a wallet this server has not fetched yet: the profile
   // page fetches it, and the receipt resolves on the next visit.
-  if ((await readStoredWallet(wallet)) === null) redirect(`/${wallet}`);
-  const receipt = await loadReceipt(wallet, positionId);
+  const profiles = await loadWalletProfiles(wallet);
+  if (profiles === null) redirect(`/${wallet}`);
+  const receipt = findWalletReceipt(profiles, positionId);
   if (receipt === null) notFound();
 
   const { profile, position } = receipt;
@@ -60,15 +54,15 @@ export default async function ReceiptPage({ params }: PageProps<"/[wallet]/[posi
 
       <article className={styles.receipt}>
         <p className={styles.kicker}>
-          Phoenix perps, {position.closed ? "closed position" : "open position"}
+          {VENUE_NAMES[profile.venue]}, {position.closed ? "closed position" : "open position"}
           {position.liquidated && <span className={profileStyles.tag}>liquidated</span>}
         </p>
         <h1 className={styles.headline}>{receiptHeadline(receipt)}</h1>
         <p className={`${styles.net} num ${position.tone}`}>{position.net}</p>
         <p className="muted">
           {position.closed
-            ? "Net PnL after fees and funding."
-            : "Realized so far, after fees and funding. The open part is not counted."}
+            ? `Net PnL after fees and ${profile.venue === "jupiter" ? "borrow fees" : "funding"}.`
+            : "Realized so far, after fees. The open part is not counted."}
         </p>
         <dl className={styles.facts}>
           <div>
@@ -89,7 +83,7 @@ export default async function ReceiptPage({ params }: PageProps<"/[wallet]/[posi
           </div>
         </dl>
         <div className={styles.details}>
-          <PositionDetails position={position} />
+          <PositionDetails venue={profile.venue} position={position} />
         </div>
       </article>
 
@@ -100,8 +94,8 @@ export default async function ReceiptPage({ params }: PageProps<"/[wallet]/[posi
       <section className={styles.section}>
         <h2>The rest of the record</h2>
         <p>
-          A receipt is one trade. This wallet closed {totals.closed} positions on Phoenix:{" "}
-          <span className="gain">{totals.winners} winners</span> and{" "}
+          A receipt is one trade. This wallet closed {totals.closed} positions on{" "}
+          {VENUE_NAMES[profile.venue]}: <span className="gain">{totals.winners} winners</span> and{" "}
           <span className="loss">{totals.losers} losers</span>, for{" "}
           <span className={`num ${totals.netTone}`}>{totals.net}</span> net.{" "}
           <Link href={`/${wallet}`}>See every position</Link>.

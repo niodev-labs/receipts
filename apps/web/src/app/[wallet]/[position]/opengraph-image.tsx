@@ -1,10 +1,10 @@
 import { isWalletAddress } from "@receipts/sdk";
 import { ImageResponse } from "next/og";
-import { buildProfile, shortAddress, type Tone } from "@/lib/profile";
-import { findReceipt, receiptHeadline } from "@/lib/receipt";
-import { readStoredWallet } from "@/lib/walletStore";
+import { shortAddress, type Tone, VENUE_NAMES } from "@/lib/profile";
+import { receiptHeadline } from "@/lib/receipt";
+import { findWalletReceipt, loadWalletProfiles } from "@/lib/walletProfiles";
 
-export const alt = "A verified Phoenix perps position";
+export const alt = "A verified perps position on Solana";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,11 +27,8 @@ export default async function ReceiptImage({
   params: Promise<{ wallet: string; position: string }>;
 }) {
   const { wallet, position: positionId } = await params;
-  const stored = isWalletAddress(wallet) ? await readStoredWallet(wallet) : null;
-  const receipt =
-    stored === null
-      ? null
-      : findReceipt(buildProfile(wallet, stored.syncedAt, stored.history), positionId);
+  const profiles = isWalletAddress(wallet) ? await loadWalletProfiles(wallet) : null;
+  const receipt = profiles === null ? null : findWalletReceipt(profiles, positionId);
   if (receipt === null) {
     return new Response(`no stored position ${positionId} for ${wallet}`, { status: 404 });
   }
@@ -72,7 +69,7 @@ export default async function ReceiptImage({
 
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", color: COLORS.muted }}>
-          {`Phoenix perps, ${position.closed ? "closed" : "open"}${position.liquidated ? ", liquidated" : ""}`}
+          {`${VENUE_NAMES[profile.venue]}, ${position.closed ? "closed" : "open"}${position.liquidated ? ", liquidated" : ""}`}
         </div>
         <div style={{ display: "flex", fontSize: 56, fontWeight: 700 }}>
           {receiptHeadline(receipt)}
@@ -89,7 +86,7 @@ export default async function ReceiptImage({
           {position.net}
         </div>
         <div style={{ display: "flex", color: COLORS.muted }}>
-          {`entry ${position.entry}  →  exit ${position.exit ?? "open"}   ·   net of fees and funding`}
+          {`entry ${position.entry}  →  exit ${position.exit ?? "open"}   ·   net of all fees`}
         </div>
       </div>
 
