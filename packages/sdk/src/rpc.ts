@@ -21,14 +21,29 @@ const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
  * with backoff on rate limits because public endpoints throttle quickly.
  */
 export class SolanaRpc {
+  private nextCallAt = 0;
+
+  /**
+   * `minIntervalMs` spaces out calls; the public mainnet endpoint needs a few
+   * hundred milliseconds between `getTransaction` calls or it starts refusing.
+   * The URL is never included in errors because hosted RPC URLs carry API keys.
+   */
   constructor(
     private readonly url: string,
-    private readonly maxAttempts = 6,
+    private readonly minIntervalMs = 0,
+    private readonly maxAttempts = 8,
   ) {}
 
+  private async throttle(): Promise<void> {
+    const wait = this.nextCallAt - Date.now();
+    this.nextCallAt = Math.max(Date.now(), this.nextCallAt) + this.minIntervalMs;
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+
   private async call<T>(method: string, params: unknown[]): Promise<T> {
-    let delayMs = 500;
+    let delayMs = 1000;
     for (let attempt = 1; ; attempt++) {
+      await this.throttle();
       const response = await fetch(this.url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -40,9 +55,16 @@ export class SolanaRpc {
         continue;
       }
       if (!response.ok) {
-        throw new RpcError(`${method} failed with HTTP ${response.status} from ${this.url}`);
+        throw new RpcError(
+          `${method} failed with HTTP ${response.status} after ${attempt} attempts`,
+        );
       }
       const body = (await response.json()) as JsonRpcResponse<T>;
+      if (body.error?.code === 429 && attempt < this.maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        delayMs *= 2;
+        continue;
+      }
       if (body.error) {
         throw new RpcError(`${method} failed: ${body.error.code} ${body.error.message}`);
       }
@@ -73,7 +95,15 @@ export class SolanaRpc {
   async getTransaction(signature: string): Promise<unknown> {
     return this.call<unknown>("getTransaction", [
       signature,
-      { encoding: "json", maxSupportedTransactionVersion: 0, commitment: "finalized" },
+      { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" },
     ]);
   }
+}
+
+export const PUBLIC_MAINNET_RPC_URL = "https://api.mainnet-beta.solana.com";
+
+/** RPC from `SOLANA_RPC_URL`, or the public endpoint with call spacing it tolerates. */
+export function rpcFromEnv(env: Record<string, string | undefined> = process.env): SolanaRpc {
+  const url = env.SOLANA_RPC_URL;
+  return url ? new SolanaRpc(url) : new SolanaRpc(PUBLIC_MAINNET_RPC_URL, 400);
 }
