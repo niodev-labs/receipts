@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isWalletAddress, type TraderHistory } from "@receipts/sdk";
+import { isWalletAddress, type JupiterHistory, type TraderHistory } from "@receipts/sdk";
 
 /**
  * Raw history of a wallet someone looked up, as fetched from the RPC and the
@@ -10,6 +10,8 @@ import { isWalletAddress, type TraderHistory } from "@receipts/sdk";
 export interface StoredWallet {
   syncedAt: string;
   history: TraderHistory;
+  /** Absent in wallets stored before Jupiter Perps was supported, until the next sync. */
+  jupiter?: JupiterHistory;
 }
 
 const DATA_DIR = process.env.RECEIPTS_DATA_DIR ?? path.join(process.cwd(), ".data", "wallets");
@@ -28,10 +30,14 @@ export async function readStoredWallet(wallet: string): Promise<StoredWallet | n
   }
 }
 
-export async function writeStoredWallet(wallet: string, history: TraderHistory): Promise<void> {
+export async function writeStoredWallet(
+  wallet: string,
+  history: TraderHistory,
+  jupiter: JupiterHistory,
+): Promise<void> {
   const target = walletPath(wallet);
   await mkdir(DATA_DIR, { recursive: true });
-  const stored: StoredWallet = { syncedAt: new Date().toISOString(), history };
+  const stored: StoredWallet = { syncedAt: new Date().toISOString(), history, jupiter };
   // Write then rename, so a page never reads a half-written file.
   const partial = `${target}.partial`;
   await writeFile(partial, JSON.stringify(stored));

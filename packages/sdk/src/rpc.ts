@@ -99,6 +99,20 @@ export class SolanaRpc {
     }
   }
 
+  /**
+   * Account data, base64, of up to 100 accounts (null for one that does not
+   * exist), and the slot the node read them at.
+   */
+  async getMultipleAccounts(
+    addresses: string[],
+  ): Promise<{ slot: number; accounts: (string | null)[] }> {
+    const result = await this.call<{
+      context: { slot: number };
+      value: ({ data: [string, string] } | null)[];
+    }>("getMultipleAccounts", [addresses, { encoding: "base64", commitment: "finalized" }]);
+    return { slot: result.context.slot, accounts: result.value.map((a) => a?.data[0] ?? null) };
+  }
+
   /** Raw `getTransaction` response, or null when the node has no record of it. */
   async getTransaction(signature: string): Promise<unknown> {
     return this.call<unknown>("getTransaction", [
