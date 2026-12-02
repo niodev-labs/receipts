@@ -1,11 +1,11 @@
-import { extractTraderActivity, type TraderActivity } from "./activity.js";
-import { type ApiFillRecord, type CrossCheck, crossCheckFills } from "./crossCheck.js";
-import { type Rebuild, rebuildPositions } from "./positions.js";
+import { extractTraderActivity, type TraderActivity } from "./activity.ts";
+import { type ApiFillRecord, type CrossCheck, crossCheckFills } from "./crossCheck.ts";
+import { type Rebuild, rebuildPositions } from "./positions.ts";
 import {
   type DecodedTransaction,
   decodePhoenixTransaction,
   type RpcTransaction,
-} from "./transaction.js";
+} from "./transaction.ts";
 
 export interface VerificationInput {
   traderAccount: string;

@@ -1,4 +1,4 @@
-import { ByteReader, DecodeError } from "./bytes.js";
+import { ByteReader, DecodeError } from "./bytes.ts";
 
 // Layouts mirror rise-public rust/events/src/market_events. Variant tags are
 // the Borsh enum index of `MarketEvent`, which Phoenix only ever appends to.

@@ -1,7 +1,7 @@
 // Saves a wallet's raw transactions and API fills as golden fixtures.
 // Usage: pnpm exec tsx scripts/fetch-fixtures.ts <wallet>
 import { mkdirSync, writeFileSync } from "node:fs";
-import { fetchTraderHistory, PhoenixApi, rpcFromEnv } from "../packages/sdk/src/index.js";
+import { fetchTraderHistory, PhoenixApi, rpcFromEnv } from "../packages/sdk/src/index.ts";
 
 const [wallet] = process.argv.slice(2);
 if (!wallet) throw new Error("usage: fetch-fixtures.ts <wallet>");

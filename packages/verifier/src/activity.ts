@@ -1,6 +1,6 @@
-import type { HeaderEvent, PnLEvent } from "./events.js";
-import { phoenixFillId } from "./fillId.js";
-import type { DecodedTransaction } from "./transaction.js";
+import type { HeaderEvent, PnLEvent } from "./events.ts";
+import { phoenixFillId } from "./fillId.ts";
+import type { DecodedTransaction } from "./transaction.ts";
 
 export interface MarketInfo {
   assetId: number;

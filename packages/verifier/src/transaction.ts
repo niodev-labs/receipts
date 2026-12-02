@@ -1,6 +1,6 @@
 import { base58 } from "@scure/base";
-import { DecodeError } from "./bytes.js";
-import { decodeMarketEvent, type MarketEvent } from "./events.js";
+import { DecodeError } from "./bytes.ts";
+import { decodeMarketEvent, type MarketEvent } from "./events.ts";
 
 export const PHOENIX_PROGRAM_ID = "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih";
 

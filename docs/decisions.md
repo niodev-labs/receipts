@@ -38,3 +38,4 @@ One line per choice, with the reason. Newest at the bottom of each section.
 - **`@types/react` / `@types/react-dom` 19.3.0** (web, dev): types for the same React line.
 - **No CSS framework or component library.** One stylesheet and CSS modules cover a table-heavy page; every extra dependency is something a reviewer has to trust.
 - **The web app imports the verifier as TypeScript source** (tsconfig `paths` plus `transpilePackages`), so the page runs exactly the code the CLI runs and needs no build step in between.
+- **Relative imports use `.ts` extensions, with `rewriteRelativeImportExtensions`.** Next's Turbopack bundler does not map `./x.js` to `x.ts`, so the web app could not import the packages from source. `tsc` rewrites the extensions to `.js` when it emits `dist/`, so the published verifier is unchanged.

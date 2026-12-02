@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { DEFAULT_PHOENIX_API_URL, fetchTraderHistory, PhoenixApi, rpcFromEnv } from "@receipts/sdk";
-import type { MarketInfo } from "./activity.js";
-import { formatUsd, positionPrices } from "./format.js";
-import { type Position, summarizeClosedPositions } from "./positions.js";
-import type { RpcTransaction } from "./transaction.js";
-import { type VerificationReport, verifyTrader } from "./verify.js";
+import type { MarketInfo } from "./activity.ts";
+import { formatUsd, positionPrices } from "./format.ts";
+import { type Position, summarizeClosedPositions } from "./positions.ts";
+import type { RpcTransaction } from "./transaction.ts";
+import { type VerificationReport, verifyTrader } from "./verify.ts";
 
 const USAGE = `usage: receipts-verify <wallet> [--json] [--no-api]
 

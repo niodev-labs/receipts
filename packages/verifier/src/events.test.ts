@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DecodeError } from "./bytes.js";
-import { decodeMarketEvent, EVENT_TAG } from "./events.js";
+import { DecodeError } from "./bytes.ts";
+import { decodeMarketEvent, EVENT_TAG } from "./events.ts";
 
 function slotContextBytes(extra = 0): Uint8Array {
   const bytes = new Uint8Array(1 + 16 + extra);

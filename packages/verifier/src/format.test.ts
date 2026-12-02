@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAveragePrice, formatScaled, formatUsd } from "./format.js";
+import { formatAveragePrice, formatScaled, formatUsd } from "./format.ts";
 
 describe("formatScaled", () => {
   it("places the decimal point without floats", () => {

@@ -1,5 +1,5 @@
-import { applyFill, FLAT, type PositionState } from "./accounting.js";
-import type { FundingSettlement, TraderActivity, TraderFill } from "./activity.js";
+import { applyFill, FLAT, type PositionState } from "./accounting.ts";
+import type { FundingSettlement, TraderActivity, TraderFill } from "./activity.ts";
 
 /** Where the verifier's own recomputation disagrees with the program's PnL event. */
 export interface Discrepancy {

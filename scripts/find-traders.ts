@@ -2,7 +2,7 @@
 // Usage: pnpm exec tsx scripts/find-traders.ts
 // Deposits and withdrawals touch the global vault, and those are mostly made
 // by people, while the program's own signature feed is dominated by bots.
-import { deriveTraderAccount, rpcFromEnv } from "../packages/sdk/src/index.js";
+import { deriveTraderAccount, rpcFromEnv } from "../packages/sdk/src/index.ts";
 
 const GLOBAL_VAULT = "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu"; // /v1/view/exchange keys.globalVault
 const rpc = rpcFromEnv();

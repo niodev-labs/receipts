@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFill, FLAT } from "./accounting.js";
+import { applyFill, FLAT } from "./accounting.ts";
 
 // Expected values are copied from PnL events in mainnet transaction
 // 4bDVU1uMsh5YkPdKuHKkknpaexMvNxQFEbgTvxKu7qaco2rXLb9EfPCnXVTbV1PCJzLk9fS5moTCwDgxVmQD3MbT (MEGA).
