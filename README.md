@@ -3,7 +3,7 @@
 **Proof, not screenshots.** Verified PnL for Solana perps traders, recomputed from raw on-chain data.
 
 > Built during the [Solana Perps & Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) (December 2026).
-> **Status:** the verifier, its CLI and the web profile work on real mainnet wallets. Shareable receipt pages are not built yet. The [checklist](#status) is the source of truth for what works today.
+> **Status:** the verifier, its CLI, the web profile and per-position receipt pages work on real mainnet wallets. The site is not deployed yet. The [checklist](#status) is the source of truth for what works today.
 
 ---
 
@@ -16,7 +16,7 @@ Wallet trackers fixed part of this for spot memecoins. Perps are harder. Trading
 ## What Receipts does
 
 - **Verified profile.** Connect a wallet that trades perps on [Phoenix](https://phoenix.trade). Get your full trade history and PnL, losing trades included. Nothing can be hidden or deleted.
-- **Shareable receipts.** Every closed position gets a public link with a preview image. Post it anywhere. Anyone who opens it can check the numbers.
+- **Shareable receipts.** Every position gets its own page and a preview image for X. The receipt always shows the wallet's full record next to the trade (winners, losers, net), so it cannot be used to post only the good ones. Anyone who opens it can check the numbers.
 - **Independent verification.** The open-source verifier recomputes PnL from raw Solana transactions. It does not trust our server and it does not trust any API. You can run it yourself.
 
 ## Verify it yourself
@@ -87,7 +87,7 @@ receipts/
 │   ├── verifier/   # decode, rebuild positions, compute PnL, cross-check; no network in the core
 │   └── sdk/        # Solana RPC and Phoenix API access, history fetching
 ├── apps/
-│   └── web/        # Next.js: wallet look-up and profile pages
+│   └── web/        # Next.js: wallet look-up, profile and receipt pages, preview images
 ├── scripts/        # find real Phoenix traders, save their history as test fixtures
 └── docs/           # research notes, decisions, progress log
 ```
@@ -118,6 +118,7 @@ The first look-up of a wallet fetches its history live, with progress on the pag
 | --- | --- |
 | `SOLANA_RPC_URL` | Mainnet RPC endpoint. Public endpoints rate-limit fast; use a dedicated one. |
 | `PHOENIX_API_URL` | Defaults to `https://perp-api.phoenix.trade` |
+| `RECEIPTS_PUBLIC_URL` | Public address of the site. Preview images and share links are absolute and point here. Defaults to `http://localhost:3000`. |
 | `RECEIPTS_DATA_DIR` | Where the web app stores looked-up wallets. Defaults to `apps/web/.data/wallets`. |
 
 ## Status
@@ -130,10 +131,12 @@ Working today:
 - [x] `receipts-verify` CLI with a table, `--json` output and a non-zero exit code on any mismatch
 - [x] Golden tests on the full history of two mainnet wallets (28 fills, five markets)
 - [x] Web profile: look up any wallet, see every position with its fills and transaction links, losers included, and whether the history verified
+- [x] Receipt page per position at `/<wallet>/<position>`, with a 1200x630 preview image, the wallet's full record and a "Post on X" button
 
 Next:
 
-- [ ] Public receipt page per position, with a preview image for X
+- [ ] Public deployment of the web app
+- [ ] Jupiter Perps positions, rebuilt from on-chain events ([spike](docs/spike-jupiter-perps.md): GO)
 - [ ] Verifier published on npm, so `npx` works without cloning
 - [ ] Collateral-balance check, fixtures for flips, liquidations and maker rebates
 

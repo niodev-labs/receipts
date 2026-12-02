@@ -1,22 +1,6 @@
-import { readFileSync } from "node:fs";
-import type { TraderHistory } from "@receipts/sdk";
 import { describe, expect, it } from "vitest";
 import { buildProfile } from "./profile";
-
-// The verifier's golden fixtures: full Phoenix histories of two mainnet wallets.
-function loadHistory(wallet: string): TraderHistory {
-  const dir = new URL(`../../../../packages/verifier/fixtures/wallets/${wallet}/`, import.meta.url);
-  const read = (name: string) => JSON.parse(readFileSync(new URL(name, dir), "utf8"));
-  const meta = read("meta.json") as { traderAccount: string };
-  return {
-    wallet,
-    traderAccount: meta.traderAccount,
-    transactions: read("transactions.json"),
-    failedSignatures: [],
-    apiOnlySignatures: [],
-    apiFills: read("api-fills.json"),
-  };
-}
+import { loadFixtureHistory as loadHistory } from "./testFixtures";
 
 const COP5 = "Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6xxRp";
 const SYNCED_AT = "2026-12-02T00:00:00.000Z";

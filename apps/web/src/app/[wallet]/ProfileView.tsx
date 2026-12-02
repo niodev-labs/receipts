@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Profile, ProfilePosition } from "@/lib/profile";
+import { receiptPath } from "@/lib/receipt";
 import styles from "./profile.module.css";
 
 export const solscan = (kind: "tx" | "account", id: string) => `https://solscan.io/${kind}/${id}`;
@@ -133,7 +134,7 @@ export function PositionDetails({ position }: { position: ProfilePosition }) {
   );
 }
 
-function PositionRow({ position }: { position: ProfilePosition }) {
+function PositionRow({ wallet, position }: { wallet: string; position: ProfilePosition }) {
   return (
     <details className={styles.position}>
       <summary className={styles.positionSummary}>
@@ -152,6 +153,9 @@ function PositionRow({ position }: { position: ProfilePosition }) {
       </summary>
       <div className={styles.positionBody}>
         <PositionDetails position={position} />
+        <p className={styles.receiptLink}>
+          <Link href={receiptPath(wallet, position.id)}>Open the receipt for this position</Link>
+        </p>
       </div>
     </details>
   );
@@ -196,7 +200,7 @@ export function ProfileView({ profile, children }: { profile: Profile; children:
             </p>
             <div className={styles.positions}>
               {profile.positions.map((position) => (
-                <PositionRow key={position.id} position={position} />
+                <PositionRow key={position.id} wallet={profile.wallet} position={position} />
               ))}
             </div>
           </section>

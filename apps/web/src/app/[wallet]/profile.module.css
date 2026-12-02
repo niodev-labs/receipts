@@ -223,6 +223,15 @@
   color: var(--accent);
 }
 
+.receiptLink {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.receiptLink a {
+  color: var(--accent);
+}
+
 .command {
   margin: 0;
   padding: 14px 16px;
