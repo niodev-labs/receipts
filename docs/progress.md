@@ -28,3 +28,30 @@ makes an exact cross-check possible.
 
 **Next.** Fixtures with a flip, a liquidation and a maker rebate; a
 collateral-balance completeness check; then the web profile.
+
+## 2026-12-02, session 2
+
+**Works.** The web profile. Paste a wallet on the home page and you get every
+Phoenix position it ever held, newest first, losers in red next to the
+winners, each one expandable into its fills with Solscan links. A box at the
+top says Verified or Not verified, and when it is the second, it lists every
+fill and field that disagrees. The page runs the same verifier code as the
+CLI, imported as source, and the two fixture wallets show the same totals in
+both (+$10.05, 4 winners, 2 losers on the first).
+
+**Broke.** Turbopack could not resolve `./x.js` imports that point at `.ts`
+files, so the web app could not import the verifier at all. The packages now
+import `./x.ts` and `tsc` rewrites the extensions when it emits. The first
+look-up of a wallet that never traded on Phoenix failed: the API answers 404
+"Trader not found", which now means an empty history. That same wallet then
+showed "Verified: all 0 fills", which is a claim about nothing; it now says
+there is nothing to verify.
+
+**Learned.** A first look-up on the public RPC takes a minute or two, so the
+web app stores the raw transactions per wallet and recomputes the report on
+every view in a few milliseconds. Storing inputs instead of results means a
+verifier fix reaches every stored profile without refetching. The second
+fixture wallet kept trading after we saved it; the live profile already shows
+its fills from today.
+
+**Next.** A public receipt page per position with a preview image for X.
