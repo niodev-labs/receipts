@@ -5,8 +5,6 @@
 > Built during the [Solana Perps & Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) (December 2026).
 > **Status:** the verifier and its CLI work on real mainnet wallets. The web profile and receipt pages are not built yet. The [checklist](#status) is the source of truth for what works today.
 
-<!-- TODO: demo GIF here. The first 5 seconds of this README decide if people stay. -->
-
 ---
 
 ## The problem
@@ -68,7 +66,7 @@ flowchart LR
 
 ### PnL methodology (v1)
 
-This is how Phoenix itself accounts for a position, confirmed fill by fill against its on-chain `PnL` events and its API on two real wallets ([spike notes](docs/spike-day1.md)).
+This is how Phoenix itself accounts for a position, confirmed fill by fill against its on-chain `PnL` events and its API on two real wallets ([spike notes](docs/spike-onchain-data.md)).
 
 - **Position state** is two signed integers: base lots `b` and virtual quote lots `v`, the quote paid or received to build the position (negative for a long). This is average-entry accounting: the entry price is `−v / b`.
 - **A fill** of signed size `d` with quote amount `q` moves quote by `f = −q` for a buy and `+q` for a sell.
@@ -92,7 +90,7 @@ receipts/
 │   ├── web/        # profiles, receipt pages, preview images
 │   └── indexer/    # watches connected wallets, stores receipts
 ├── programs/       # (stretch) on-chain call registry in Anchor
-└── docs/           # spikes, decisions, daily progress log
+└── docs/           # research notes, decisions, progress log
 ```
 
 **Stack:** TypeScript (strict), pnpm workspaces, Vitest, Next.js, Phoenix Rise SDK.
@@ -114,13 +112,20 @@ pnpm test
 
 ## Status
 
-- [x] Day 1: monorepo scaffold, data spike, go/no-go on the on-chain verifier (GO)
-- [x] Day 2: verifier rebuilds positions for real wallets, golden tests from mainnet fixtures
-- [ ] Day 3: verifier CLI published, cross-check against Phoenix API (CLI and cross-check work; npm package not published)
-- [ ] Day 4: web profile with full history, losers included
-- [ ] Day 5: public receipt pages with preview images, first real users
-- [ ] Day 6: polish, docs, launch thread
-- [ ] Day 7: demo video and submission
+Working today:
+
+- [x] Event decoder for Phoenix `Log` / `LogEventLengths` instruction data, version 0 and 1 transactions, Phoenix called directly or through another program
+- [x] Position rebuild and realized PnL with fees and funding, checked against the program's own `PnL` events
+- [x] Cross-check against Phoenix's trade-history API, matched by fill ID
+- [x] `receipts-verify` CLI with a table, `--json` output and a non-zero exit code on any mismatch
+- [x] Golden tests on the full history of two mainnet wallets (28 fills, five markets)
+
+Next:
+
+- [ ] Web profile with the full history, losers included
+- [ ] Public receipt page per position, with a preview image for X
+- [ ] Verifier published on npm, so `npx` works without cloning
+- [ ] Collateral-balance check, fixtures for flips, liquidations and maker rebates
 
 ## Limitations
 

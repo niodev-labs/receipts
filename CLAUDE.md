@@ -107,7 +107,7 @@ This applies to the README, docs, comments, commit messages, PR descriptions, is
 
 | Day | Goal | Done when |
 | --- | --- | --- |
-| 1 | Repo, scaffold, CI, data spike | `docs/spike-day1.md` has a clear GO / NO-GO for the on-chain verifier |
+| 1 | Repo, scaffold, CI, data spike | `docs/spike-onchain-data.md` has a clear GO / NO-GO for the on-chain verifier |
 | 2 | Verifier core | Positions and PnL rebuilt for 2+ real wallets, golden tests pass |
 | 3 | Verifier CLI | `npx @receipts/verifier <wallet>` works, cross-check implemented |
 | 4 | Web profile | A wallet's full history renders, losers included |

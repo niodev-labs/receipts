@@ -1,4 +1,4 @@
-# Spike, day 1: can PnL be rebuilt from raw Phoenix transactions?
+# Spike: can PnL be rebuilt from raw Phoenix transactions?
 
 **Verdict: GO.** Every number a receipt needs is in the transaction itself, in
 native integer units, and it can be matched one-to-one with Phoenix's own API
@@ -189,9 +189,8 @@ program (CPI path `8,0`), which the call-tree rebuild handles.
 
 ## Next
 
-The day-2 and day-3 goals were reached in the same session: the verifier
-core and the CLI exist and pass on both wallets. Next:
+The verifier core and the CLI are built on these findings and pass on both
+wallets. What is left on the data side:
 
 1. Fixtures with a flip, a liquidation and a maker rebate.
 2. The collateral-balance completeness check.
-3. The web profile (day 4).
