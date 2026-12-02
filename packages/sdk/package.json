@@ -1,0 +1,14 @@
+{
+  "name": "@receipts/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phoenix API and Solana RPC access for Receipts.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
