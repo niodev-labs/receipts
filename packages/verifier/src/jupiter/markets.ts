@@ -23,7 +23,7 @@ export function jupiterPositionPrices(position: JupiterPosition): {
   exit: string | null;
 } {
   const price = (usd: bigint, tokens: bigint) =>
-    formatAveragePrice(usd, tokens, TOKEN_DECIMALS, USD_DECIMALS);
+    formatAveragePrice(usd, tokens, TOKEN_DECIMALS, USD_DECIMALS, 4);
   return {
     entry: price(position.openedUsd, position.openedTokens),
     exit: position.closed ? price(position.closedUsd, position.closedTokens) : null,
