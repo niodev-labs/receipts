@@ -168,7 +168,7 @@ Working today:
 - [x] Position rebuild and realized PnL with fees and funding, checked against the program's own `PnL` events
 - [x] Cross-check against Phoenix's trade-history API, matched by fill ID
 - [x] `receipts-verify` CLI with a table, `--json` output and a non-zero exit code on any mismatch
-- [x] Golden tests on full mainnet histories: two Phoenix wallets (28 fills, five markets) and a Jupiter Perps wallet (88 trades, 15 positions, 4 liquidations), plus tests that a withheld transaction makes verification fail
+- [x] Golden tests on full mainnet histories: two Phoenix wallets (28 fills, five markets) and three Jupiter Perps wallets (727 trades, 293 positions, 7 liquidations, thirteen months of history), plus tests that a withheld transaction makes verification fail
 - [x] Web profile: look up any wallet, see every position with its fills and transaction links, losers included, and whether the history verified
 - [x] Jupiter Perps: positions rebuilt from on-chain events, every trade checked against the program's records and every position account against its state today
 - [x] Receipt page per position at `/<wallet>/<position>`, with a 1200x630 preview image, the wallet's full record and a "Post on X" button

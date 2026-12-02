@@ -37,6 +37,36 @@ const FIXTURES = [
       borrowFeesUsd: 22_939_010n,
     },
   },
+  {
+    // Six position accounts across markets and sides, two positions still open.
+    wallet: "77sa5PXW83HmRbo9sYhpxi8sgrYDy47TiZWhPjHfa5iA",
+    result: {
+      trades: 204,
+      positions: 103,
+      liquidated: 0,
+      closed: 101,
+      winners: 41,
+      losers: 60,
+      netPnl: -193_201_969n,
+      tradingFeesUsd: 114_688_151n,
+      borrowFeesUsd: 2_081_507n,
+    },
+  },
+  {
+    // Thirteen months of history, including events in the layout Jupiter used before December 2025.
+    wallet: "J52hz1SSSG7Q7cVDwGLL7UEnN2QZi4coDMh1LDNaQ8W1",
+    result: {
+      trades: 435,
+      positions: 175,
+      liquidated: 3,
+      closed: 175,
+      winners: 51,
+      losers: 124,
+      netPnl: -23_068_445_413n,
+      tradingFeesUsd: 6_568_128_637n,
+      borrowFeesUsd: 1_704_982_581n,
+    },
+  },
 ];
 
 describe.each(FIXTURES)("verifyJupiterTrader on $wallet", (expected) => {
