@@ -1,0 +1,12 @@
+{
+ "wallet": "Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6xxRp",
+ "traderAccount": "2NwH7HAfwyx1ir4j5y1ET9riYdZZ6bjDEG22PGva5LeK",
+ "failedSignatures": [
+  "4BBiK9tNpFH6ExZkCAf1TUXzYjGt76pc8cFRqeuF88uxxNHoy2zyqmCzo8SjeS2mtSkLN8dUPs5D1EyWn3xi6tYe"
+ ],
+ "apiOnlySignatures": [
+  "4GdNZshmwBZgj4HEaFKo64XDTYAAqC7PhPqf9wJ7pBfG2Hd163mLpQVaCJsSDfwbswy1oPu1mEbrZfeGDTTbxNf7",
+  "3hC7mgNQoUkuiXi9rC4EKsMCbco1dJbDgeScguDGwcGo3SULY2WEMPDcV8FtLhKp26d5HzXoiNjpN5UTwA5R7Vyz"
+ ],
+ "fetchedAt": "2026-12-02T01:19:18.465Z"
+}
