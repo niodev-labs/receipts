@@ -1,7 +1,7 @@
 import { md5 } from "@noble/hashes/legacy.js";
 import { base58 } from "@scure/base";
-import { DecodeError } from "./bytes.js";
-import type { PnLEvent } from "./events.js";
+import { DecodeError } from "./bytes.ts";
+import type { PnLEvent } from "./events.ts";
 
 // UUID v3 namespace Phoenix uses for fill IDs.
 // https://github.com/Ellipsis-Labs/rise-public/blob/main/rust/events/src/fill_id.rs

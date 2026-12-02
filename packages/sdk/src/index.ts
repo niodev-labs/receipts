@@ -1,15 +1,15 @@
-export { fetchTraderHistory, type TraderHistory } from "./history.js";
+export { fetchTraderHistory, type TraderHistory } from "./history.ts";
 export {
   type ApiFill,
   DEFAULT_PHOENIX_API_URL,
   PhoenixApi,
   PhoenixApiError,
-} from "./phoenixApi.js";
+} from "./phoenixApi.ts";
 export {
   PUBLIC_MAINNET_RPC_URL,
   RpcError,
   rpcFromEnv,
   type SignatureInfo,
   SolanaRpc,
-} from "./rpc.js";
-export { deriveTraderAccount, PHOENIX_PROGRAM_ID } from "./traderAccounts.js";
+} from "./rpc.ts";
+export { deriveTraderAccount, PHOENIX_PROGRAM_ID } from "./traderAccounts.ts";

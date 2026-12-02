@@ -1,6 +1,6 @@
-import type { ApiFill, PhoenixApi } from "./phoenixApi.js";
-import type { SolanaRpc } from "./rpc.js";
-import { deriveTraderAccount } from "./traderAccounts.js";
+import type { ApiFill, PhoenixApi } from "./phoenixApi.ts";
+import type { SolanaRpc } from "./rpc.ts";
+import { deriveTraderAccount } from "./traderAccounts.ts";
 
 export interface TraderHistory {
   wallet: string;

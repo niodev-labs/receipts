@@ -1,4 +1,4 @@
-import type { MarketInfo, TraderFill } from "./activity.js";
+import type { MarketInfo, TraderFill } from "./activity.ts";
 
 /**
  * A fill as Phoenix's trade-history API reports it. Amounts are decimal

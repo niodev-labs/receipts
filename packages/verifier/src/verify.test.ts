@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { ApiFillRecord } from "./crossCheck.js";
-import { formatUsd } from "./format.js";
-import { summarizeClosedPositions } from "./positions.js";
-import type { RpcTransaction } from "./transaction.js";
-import { verifyTrader } from "./verify.js";
+import type { ApiFillRecord } from "./crossCheck.ts";
+import { formatUsd } from "./format.ts";
+import { summarizeClosedPositions } from "./positions.ts";
+import type { RpcTransaction } from "./transaction.ts";
+import { verifyTrader } from "./verify.ts";
 
 // Golden fixtures: the complete Phoenix history of two real mainnet wallets,
 // saved by scripts/fetch-fixtures.ts. Expected values were checked fill by

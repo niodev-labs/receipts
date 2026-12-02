@@ -1,5 +1,5 @@
-import type { MarketInfo } from "./activity.js";
-import type { Position } from "./positions.js";
+import type { MarketInfo } from "./activity.ts";
+import type { Position } from "./positions.ts";
 
 /** Render an integer amount at `decimals` places without going through a float. */
 export function formatScaled(
