@@ -166,18 +166,17 @@ export function ProfileView({ profile, children }: { profile: Profile; children:
         </p>
       </header>
 
-      <VerificationPanel profile={profile} />
-
-      {profile.positions.length === 0 ? (
-        <section className={styles.section}>
-          <h2>No Phoenix trades</h2>
-          <p className="muted">
-            This wallet's default Phoenix trader account has no fills. Isolated subaccounts are not
-            read yet.
+      {profile.checks.fills === 0 && profile.checks.problems.length === 0 ? (
+        <section className={styles.panel}>
+          <p className={styles.status}>No Phoenix trades</p>
+          <p>
+            This wallet's default Phoenix trader account has no fills, so there is nothing to
+            verify. Isolated subaccounts are not read yet.
           </p>
         </section>
       ) : (
         <>
+          <VerificationPanel profile={profile} />
           <Totals profile={profile} />
           <section className={styles.section}>
             <h2>
