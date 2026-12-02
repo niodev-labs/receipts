@@ -17,8 +17,13 @@ describe("formatScaled", () => {
 describe("formatUsd", () => {
   it("shows sign, thousands separators and truncated cents", () => {
     expect(formatUsd(1_234_567_891n, 6)).toBe("+$1,234.56");
-    expect(formatUsd(-6_050n, 6)).toBe("-$0.00");
+    expect(formatUsd(-12_190_000n, 6)).toBe("-$12.19");
     expect(formatUsd(0n, 6)).toBe("$0.00");
+  });
+
+  it("keeps sub-cent amounts readable so a small loss is not shown as zero", () => {
+    expect(formatUsd(-6_050n, 6)).toBe("-$0.00605");
+    expect(formatUsd(1_606n, 6)).toBe("+$0.001606");
   });
 });
 

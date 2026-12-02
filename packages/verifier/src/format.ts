@@ -17,10 +17,18 @@ export function formatScaled(
   return `${negative ? "-" : ""}${whole}${fraction ? `.${fraction}` : ""}`;
 }
 
-/** USD amount from quote lots, two decimals, rounded toward zero. */
+/**
+ * USD amount from quote lots, two decimals, rounded toward zero. Amounts under
+ * a cent keep their full precision: "-$0.00" would hide which way a position
+ * went, and a loss has to read as a loss.
+ */
 export function formatUsd(quoteLots: bigint, quoteLotDecimals: number): string {
   const sign = quoteLots < 0n ? "-" : quoteLots > 0n ? "+" : "";
   const magnitude = quoteLots < 0n ? -quoteLots : quoteLots;
+  const oneCent = quoteLotDecimals >= 2 ? 10n ** BigInt(quoteLotDecimals - 2) : 0n;
+  if (magnitude > 0n && magnitude < oneCent) {
+    return `${sign}$${formatScaled(magnitude, quoteLotDecimals)}`;
+  }
   const text = formatScaled(magnitude, quoteLotDecimals, 2);
   const [whole = "0", cents = ""] = text.split(".");
   return `${sign}$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents.padEnd(2, "0")}`;

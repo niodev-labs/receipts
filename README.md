@@ -32,7 +32,7 @@ pnpm --filter @receipts/verifier verify Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6
 Positions (6), oldest first:
 
 2026-05-24 20:27  ZEC long    entry 675.31  exit 431.35  pnl -$12.19  fees -$0.01  funding -$0.03  net -$12.24
-2026-06-10 22:29  SOL long    entry 62.63   exit 67      pnl +$1.74   fees -$0.01  funding -$0.00  net +$1.72
+2026-06-10 22:29  SOL long    entry 62.63   exit 67      pnl +$1.74   fees -$0.01  funding -$0.00324  net +$1.72
 ...
 2026-08-07 17:20  SOL long    entry 73.42   exit 120.82  pnl +$17.06  fees -$0.02  funding -$1.14  net +$15.89
 
