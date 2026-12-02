@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { DEFAULT_PHOENIX_API_URL, fetchTraderHistory, PhoenixApi, rpcFromEnv } from "@receipts/sdk";
 import type { MarketInfo } from "./activity.js";
-import { formatAveragePrice, formatUsd } from "./format.js";
-import type { Position } from "./positions.js";
+import { formatUsd, positionPrices } from "./format.js";
+import { type Position, summarizeClosedPositions } from "./positions.js";
 import type { RpcTransaction } from "./transaction.js";
 import { type VerificationReport, verifyTrader } from "./verify.js";
 
@@ -21,8 +21,7 @@ env PHOENIX_API_URL  Phoenix API (default: ${DEFAULT_PHOENIX_API_URL})`;
 function describePosition(position: Position, market: MarketInfo | undefined): string {
   const symbol = market?.symbol ?? `asset ${position.assetId}`;
   const decimals = market?.quoteLotDecimals ?? 6;
-  const price = (quote: bigint, base: bigint) =>
-    market ? formatAveragePrice(quote, base, market.baseLotDecimals, market.quoteLotDecimals) : "?";
+  const prices = market ? positionPrices(position, market) : { entry: "?", exit: "?" };
   const first = position.fills[0]?.fill;
   const last = position.fills.at(-1)?.fill;
   const date = (t: number | null | undefined) =>
@@ -30,10 +29,8 @@ function describePosition(position: Position, market: MarketInfo | undefined): s
   return [
     date(first?.blockTime).padEnd(17),
     `${symbol} ${position.direction}`.padEnd(14),
-    `entry ${price(position.openQuoteLots, position.openBaseLots)}`.padEnd(20),
-    `exit ${position.closed ? price(position.closeQuoteLots, position.closeBaseLots) : "open"}`.padEnd(
-      19,
-    ),
+    `entry ${prices.entry}`.padEnd(20),
+    `exit ${prices.exit ?? "open"}`.padEnd(19),
     `pnl ${formatUsd(position.realizedPnl, decimals)}`.padEnd(16),
     `fees ${formatUsd(-position.feesQuoteLots, decimals)}`.padEnd(15),
     `funding ${formatUsd(position.fundingQuoteLots, decimals)}`.padEnd(18),
@@ -50,11 +47,9 @@ function printReport(report: VerificationReport) {
     console.log(describePosition(position, markets.get(position.assetId)));
   }
 
-  const closed = report.positions.filter((p) => p.closed);
-  const totalNet = closed.reduce((sum, p) => sum + p.netPnl, 0n);
-  const winners = closed.filter((p) => p.netPnl > 0n).length;
+  const summary = summarizeClosedPositions(report.positions);
   console.log(
-    `\nClosed: ${closed.length}  winners: ${winners}  losers: ${closed.length - winners}  net realized: ${formatUsd(totalNet, 6)}`,
+    `\nClosed: ${summary.closed}  winners: ${summary.winners}  losers: ${summary.losers}  net realized: ${formatUsd(summary.netPnl, 6)}`,
   );
 
   console.log(

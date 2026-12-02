@@ -1,3 +1,6 @@
+import type { MarketInfo } from "./activity.js";
+import type { Position } from "./positions.js";
+
 /** Render an integer amount at `decimals` places without going through a float. */
 export function formatScaled(
   value: bigint,
@@ -53,4 +56,17 @@ export function formatAveragePrice(
       ? scaled / (baseLots * 10n ** BigInt(exponent))
       : (scaled * 10n ** BigInt(-exponent)) / baseLots;
   return formatScaled(raw, significantDecimals);
+}
+
+/** Average entry price of a position and, once it is closed, its average exit price. */
+export function positionPrices(
+  position: Position,
+  market: MarketInfo,
+): { entry: string; exit: string | null } {
+  const price = (quoteLots: bigint, baseLots: bigint) =>
+    formatAveragePrice(quoteLots, baseLots, market.baseLotDecimals, market.quoteLotDecimals);
+  return {
+    entry: price(position.openQuoteLots, position.openBaseLots),
+    exit: position.closed ? price(position.closeQuoteLots, position.closeBaseLots) : null,
+  };
 }

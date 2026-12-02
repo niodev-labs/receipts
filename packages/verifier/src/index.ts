@@ -4,7 +4,7 @@ export { ByteReader, DecodeError } from "./bytes.js";
 export * from "./crossCheck.js";
 export * from "./events.js";
 export { phoenixFillId } from "./fillId.js";
-export { formatAveragePrice, formatScaled, formatUsd } from "./format.js";
+export { formatAveragePrice, formatScaled, formatUsd, positionPrices } from "./format.js";
 export * from "./positions.js";
 export * from "./transaction.js";
 export { type VerificationInput, type VerificationReport, verifyTrader } from "./verify.js";

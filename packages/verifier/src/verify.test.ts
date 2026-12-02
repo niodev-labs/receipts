@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ApiFillRecord } from "./crossCheck.js";
+import { formatUsd } from "./format.js";
+import { summarizeClosedPositions } from "./positions.js";
 import type { RpcTransaction } from "./transaction.js";
 import { verifyTrader } from "./verify.js";
 
@@ -60,6 +62,12 @@ describe("verifyTrader on Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6xxRp", () => {
     expect(summarize(report)).toMatchSnapshot();
     const losers = report.positions.filter((p) => p.closed && p.netPnl < 0n);
     expect(losers.length).toBeGreaterThan(0);
+  });
+
+  it("sums closed positions into the totals a profile shows", () => {
+    const summary = summarizeClosedPositions(report.positions);
+    expect(summary).toMatchObject({ closed: 6, winners: 4, losers: 2 });
+    expect(formatUsd(summary.netPnl, 6)).toBe("+$10.05");
   });
 });
 
