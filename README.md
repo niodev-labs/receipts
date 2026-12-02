@@ -84,16 +84,15 @@ This is how Phoenix itself accounts for a position, confirmed fill by fill again
 ```
 receipts/
 ├── packages/
-│   ├── verifier/   # open-source core: PnL from raw transactions
-│   └── sdk/        # thin helpers over @ellipsis-labs/rise
-├── apps/
-│   ├── web/        # profiles, receipt pages, preview images
-│   └── indexer/    # watches connected wallets, stores receipts
-├── programs/       # (stretch) on-chain call registry in Anchor
+│   ├── verifier/   # decode, rebuild positions, compute PnL, cross-check; no network in the core
+│   └── sdk/        # Solana RPC and Phoenix API access, history fetching
+├── scripts/        # find real Phoenix traders, save their history as test fixtures
 └── docs/           # research notes, decisions, progress log
 ```
 
-**Stack:** TypeScript (strict), pnpm workspaces, Vitest, Next.js, Phoenix Rise SDK.
+The web app (profiles, receipt pages, preview images) will live in `apps/web` once it exists.
+
+**Stack:** TypeScript (strict), pnpm workspaces, Vitest, Biome. Amounts are `bigint` end to end.
 
 ## Getting started
 
