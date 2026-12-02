@@ -55,3 +55,32 @@ fixture wallet kept trading after we saved it; the live profile already shows
 its fills from today.
 
 **Next.** A public receipt page per position with a preview image for X.
+
+## 2026-12-02, session 3
+
+**Works.** Receipts. Every position has its own page and a preview image for
+X, and both always show the wallet's full record next to the trade. The
+first Jupiter receipt we rendered says it well: a SOL short that made
++$260.29, with "6W 9L -$4,069.48" printed underneath. Jupiter Perps is now
+the second venue: a wallet's full history is found from the RPC alone, every
+trade is checked against the program's own size, PnL, collateral and fee
+records, and each position account has to end at the size it holds today.
+The profile shows each venue with its own result, and the CLI checks both.
+
+**Broke.** The spike said liquidations chained like any other trade. They do
+not: a liquidation event's `positionSizeUsd` is the size it closed, not the
+size after, which put 6 false breaks in a wallet with 3 liquidations. One
+"small" fixture wallet turned out to have 21,678 transactions; the spike had
+only saved a sample. Fetching it hammered the public RPC into answering 429
+to everything for several minutes. `next dev` also started writing an
+AGENTS.md into the app on every start until `agentRules: false` stopped it.
+
+**Learned.** Jupiter's `feeUsd` is always the position fee plus the borrow
+fee, so both can be shown separately and the sum is one more check. Reading
+the position accounts before their signature history, and dropping anything
+newer, turns "is this history complete?" into an exact comparison. Very
+active wallets need a cap on the public RPC: the web app now refuses
+Jupiter histories over 3000 transactions instead of blocking the queue.
+
+**Next.** Two more Jupiter fixtures (one with 362 transactions downloading),
+deploy on a VPS, and the first real users.
