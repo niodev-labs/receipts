@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import type { Profile, ProfilePosition } from "@/lib/profile";
 import styles from "./profile.module.css";
 
-const solscan = (kind: "tx" | "account", id: string) => `https://solscan.io/${kind}/${id}`;
+export const solscan = (kind: "tx" | "account", id: string) => `https://solscan.io/${kind}/${id}`;
 
-function VerificationPanel({ profile }: { profile: Profile }) {
+export function VerificationPanel({ profile }: { profile: Profile }) {
   const { checks } = profile;
   return (
     <section
@@ -73,6 +73,66 @@ function Totals({ profile }: { profile: Profile }) {
   );
 }
 
+export function PositionDetails({ position }: { position: ProfilePosition }) {
+  return (
+    <>
+      <dl className={styles.breakdown}>
+        <div>
+          <dt>Realized</dt>
+          <dd className="num">{position.realized}</dd>
+        </div>
+        <div>
+          <dt>Fees</dt>
+          <dd className="num">{position.fees}</dd>
+        </div>
+        <div>
+          <dt>Funding</dt>
+          <dd className="num">{position.funding}</dd>
+        </div>
+        <div>
+          <dt>Largest size</dt>
+          <dd className="num">
+            {position.peakSize} {position.market}
+          </dd>
+        </div>
+      </dl>
+      <div className={styles.fillsScroll}>
+        <table className={styles.fills}>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Side</th>
+              <th>Size</th>
+              <th>Price</th>
+              <th>Fee</th>
+              <th>Transaction</th>
+            </tr>
+          </thead>
+          <tbody>
+            {position.fills.map((fill) => (
+              <tr key={`${fill.signature}-${fill.side}-${fill.size}`}>
+                <td className="muted">{fill.time}</td>
+                <td>
+                  {fill.side} <span className="muted">{fill.role}</span>
+                  {fill.liquidation && <span className={styles.tag}>liquidation</span>}
+                </td>
+                <td className="num">{fill.size}</td>
+                <td className="num">{fill.price}</td>
+                <td className="num">{fill.fee}</td>
+                <td className="num">
+                  <a href={solscan("tx", fill.signature)} target="_blank" rel="noreferrer">
+                    {fill.signature.slice(0, 8)}…
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 function PositionRow({ position }: { position: ProfilePosition }) {
   return (
     <details className={styles.position}>
@@ -91,59 +151,7 @@ function PositionRow({ position }: { position: ProfilePosition }) {
         </span>
       </summary>
       <div className={styles.positionBody}>
-        <dl className={styles.breakdown}>
-          <div>
-            <dt>Realized</dt>
-            <dd className="num">{position.realized}</dd>
-          </div>
-          <div>
-            <dt>Fees</dt>
-            <dd className="num">{position.fees}</dd>
-          </div>
-          <div>
-            <dt>Funding</dt>
-            <dd className="num">{position.funding}</dd>
-          </div>
-          <div>
-            <dt>Largest size</dt>
-            <dd className="num">
-              {position.peakSize} {position.market}
-            </dd>
-          </div>
-        </dl>
-        <div className={styles.fillsScroll}>
-          <table className={styles.fills}>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Side</th>
-                <th>Size</th>
-                <th>Price</th>
-                <th>Fee</th>
-                <th>Transaction</th>
-              </tr>
-            </thead>
-            <tbody>
-              {position.fills.map((fill) => (
-                <tr key={`${fill.signature}-${fill.side}-${fill.size}`}>
-                  <td className="muted">{fill.time}</td>
-                  <td>
-                    {fill.side} <span className="muted">{fill.role}</span>
-                    {fill.liquidation && <span className={styles.tag}>liquidation</span>}
-                  </td>
-                  <td className="num">{fill.size}</td>
-                  <td className="num">{fill.price}</td>
-                  <td className="num">{fill.fee}</td>
-                  <td className="num">
-                    <a href={solscan("tx", fill.signature)} target="_blank" rel="noreferrer">
-                      {fill.signature.slice(0, 8)}…
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PositionDetails position={position} />
       </div>
     </details>
   );

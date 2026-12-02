@@ -1,7 +1,7 @@
 import { isWalletAddress } from "@receipts/sdk";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildProfile } from "@/lib/profile";
+import { buildProfile, shortAddress } from "@/lib/profile";
 import { readStoredWallet } from "@/lib/walletStore";
 import { ProfileView } from "./ProfileView";
 import styles from "./profile.module.css";
@@ -9,10 +9,6 @@ import { WalletSync } from "./WalletSync";
 
 // Profiles read the on-disk cache, which changes as wallets sync.
 export const dynamic = "force-dynamic";
-
-function shortAddress(address: string): string {
-  return `${address.slice(0, 4)}…${address.slice(-4)}`;
-}
 
 export async function generateMetadata({ params }: PageProps<"/[wallet]">): Promise<Metadata> {
   const { wallet } = await params;

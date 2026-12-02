@@ -71,6 +71,10 @@ export interface Profile {
   positions: ProfilePosition[];
 }
 
+export function shortAddress(address: string): string {
+  return `${address.slice(0, 4)}…${address.slice(-4)}`;
+}
+
 function tone(value: bigint): Tone {
   return value > 0n ? "gain" : value < 0n ? "loss" : "flat";
 }
