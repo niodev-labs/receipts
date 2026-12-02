@@ -3,7 +3,7 @@
 **Proof, not screenshots.** Verified PnL for Solana perps traders, recomputed from raw on-chain data.
 
 > Built during the [Solana Perps & Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) (December 2026).
-> **Status: day 0.** This README describes what we are building. The [checklist](#status) is the source of truth for what works today.
+> **Status:** the verifier and its CLI work on real mainnet wallets. The web profile and receipt pages are not built yet. The [checklist](#status) is the source of truth for what works today.
 
 <!-- TODO: demo GIF here. The first 5 seconds of this README decide if people stay. -->
 
@@ -23,20 +23,38 @@ Wallet trackers fixed part of this for spot memecoins. Perps are harder. Trading
 
 ## Verify it yourself
 
+From a clone of this repo (the npm package is not published yet):
+
 ```bash
-# planned for day 3
-npx @receipts/verifier <wallet-address>
+pnpm install
+pnpm --filter @receipts/verifier verify Cop5Rqd1ZJwRsGCHYtkscwVxKZi3PYfRGV3xtpn6xxRp
 ```
 
-The verifier prints every position it rebuilt, the PnL of each one, and any mismatch against Phoenix's own API. A mismatch is reported, never hidden.
+```
+Positions (6), oldest first:
+
+2026-05-24 20:27  ZEC long    entry 675.31  exit 431.35  pnl -$12.19  fees -$0.01  funding -$0.03  net -$12.24
+2026-06-10 22:29  SOL long    entry 62.63   exit 67      pnl +$1.74   fees -$0.01  funding -$0.00  net +$1.72
+...
+2026-08-07 17:20  SOL long    entry 73.42   exit 120.82  pnl +$17.06  fees -$0.02  funding -$1.14  net +$15.89
+
+Closed: 6  winners: 4  losers: 2  net realized: +$10.05
+
+Recompute vs on-chain PnL events: 13 fills, 0 discrepancies
+On-chain vs Phoenix API: 13 fills match, 0 differ, 0 missing from API, 0 missing on chain
+
+VERIFIED: every number above was rebuilt from raw transactions and agrees with both sources.
+```
+
+The verifier prints every position it rebuilt, the PnL of each one, and any mismatch against Phoenix's own API. A mismatch is reported, never hidden, and the command exits with code 2. Add `--json` for the full report. With the public RPC a small wallet takes a minute or two; set `SOLANA_RPC_URL` to a dedicated endpoint for anything larger.
 
 ## How verification works
 
-1. **Fetch.** Pull every transaction for the trader's account that touches the Phoenix program.
-2. **Decode.** Extract fills, fees and funding from the transaction data.
-3. **Rebuild.** Turn the events into positions: open, increase, reduce, close, liquidation.
-4. **Compute.** Calculate realized PnL per position (methodology below).
-5. **Cross-check.** Compare the result with Phoenix's API trade history. Two independent sources must agree.
+1. **Fetch.** Pull every transaction that touched the trader's Phoenix account, plus the transactions where it was filled as a maker. Those happen in someone else's transaction and do not list the maker's account, so their signatures come from the API's fill list. The API is used as an index only.
+2. **Decode.** Phoenix writes events as instruction data of `Log` / `LogEventLengths` self-calls, not as log text. The verifier decodes them from the raw bytes and fails on anything it cannot decode in full.
+3. **Rebuild.** Replay every fill from its own base and quote amounts and compare the result with the position Phoenix recorded in its `PnL` event, field by field.
+4. **Compute.** Group fills into positions that run from flat to flat and sum realized PnL, fees and funding (methodology below).
+5. **Cross-check.** Match each fill to Phoenix's trade-history API by its fill ID and compare in native units. A fill missing from either side is a failure.
 
 ```mermaid
 flowchart LR
@@ -48,18 +66,20 @@ flowchart LR
   X --> R[Receipt<br/>public link + preview image]
 ```
 
-### PnL methodology (v0)
+### PnL methodology (v1)
 
-> Subject to change after the day-1 data spike. Any change will be documented here.
+This is how Phoenix itself accounts for a position, confirmed fill by fill against its on-chain `PnL` events and its API on two real wallets ([spike notes](docs/spike-day1.md)).
 
-- **Average-entry accounting.** Increasing a position updates the average entry price. Reducing it realizes PnL on the reduced size.
-- **Realized PnL on a reduce** of size `q` at price `p`:
-  - long: `q × (p − avgEntry)`
-  - short: `q × (avgEntry − p)`
-- **Fees** (exchange and builder fees) are subtracted.
-- **Funding** payments received or paid over the position's lifetime are added with their sign.
-- **Liquidations** count as a close at the liquidation fill price, including liquidation fees.
-- **Exact math.** All amounts are integers at native on-chain scale. No floating point anywhere in the verifier.
+- **Position state** is two signed integers: base lots `b` and virtual quote lots `v`, the quote paid or received to build the position (negative for a long). This is average-entry accounting: the entry price is `−v / b`.
+- **A fill** of signed size `d` with quote amount `q` moves quote by `f = −q` for a buy and `+q` for a sell.
+- **Opening or increasing:** `v′ = v + f`, nothing realized.
+- **Reducing** to `b′`: `v′ = floor(v × b′ / b)`, and realized PnL is `v + f − v′`. Closing fully leaves `v′ = 0`.
+- **Flipping** (crossing zero in one fill): the closing part realizes against the whole old basis, the rest opens a new position. Fee and quote are split by base size. No flip appears in the fixtures yet, so this rule is not yet confirmed against Phoenix.
+- **Fees** are subtracted. Taker fees come from the `TradeSummary` event; maker fees are `ceil(q × rate / 10^6)` from the maker's fee rate.
+- **Funding** is added with its sign when it settles on chain (`TraderFundingSettled`), to the position open in that market at that moment. Funding still accruing on an open position is not counted until it settles.
+- **Net PnL** of a position = realized − fees + funding.
+- **Liquidations** are flagged on the position. Their exact event shape is not covered by a fixture yet; an unexpected shape stops the verifier instead of producing a number.
+- **Exact math.** All amounts are `bigint` at native on-chain scale (USD has 6 decimals). Decimals appear only when printing.
 
 ## Architecture
 
@@ -83,9 +103,8 @@ receipts/
 git clone https://github.com/niodev-labs/receipts
 cd receipts
 pnpm install
-cp .env.example .env   # set SOLANA_RPC_URL
+export SOLANA_RPC_URL=<your-rpc-url>   # optional; the public endpoint works, slowly
 pnpm test
-pnpm dev
 ```
 
 | Variable | What it is |
@@ -95,9 +114,9 @@ pnpm dev
 
 ## Status
 
-- [ ] Day 1: monorepo scaffold, data spike, go/no-go on the on-chain verifier
-- [ ] Day 2: verifier rebuilds positions for real wallets, golden tests from mainnet fixtures
-- [ ] Day 3: verifier CLI published, cross-check against Phoenix API
+- [x] Day 1: monorepo scaffold, data spike, go/no-go on the on-chain verifier (GO)
+- [x] Day 2: verifier rebuilds positions for real wallets, golden tests from mainnet fixtures
+- [ ] Day 3: verifier CLI published, cross-check against Phoenix API (CLI and cross-check work; npm package not published)
 - [ ] Day 4: web profile with full history, losers included
 - [ ] Day 5: public receipt pages with preview images, first real users
 - [ ] Day 6: polish, docs, launch thread
@@ -107,6 +126,9 @@ pnpm dev
 
 - **Phoenix only** for now. Other Solana perps venues may come later.
 - **Correctness depends on decoding.** If we decode an event wrong, the number is wrong. The cross-check exists to catch that.
+- **Maker fills are found through the API.** A position opened and closed only by maker fills, and left out of the API entirely, would not be detected yet. A collateral-balance check that closes this gap is planned.
+- **Default account only.** Trader PDA index 0, subaccount 0. Isolated subaccounts are not read.
+- **Not covered by fixtures yet:** flips, liquidations and maker rebates. The verifier fails loudly on shapes it has not seen rather than guess.
 - **Availability.** Phoenix is not available in some jurisdictions under its terms of use. Receipts only reads public on-chain data and does not place trades.
 - **Not financial advice.** Past PnL says nothing about future results. Do not copy anyone's trades because of a receipt.
 
