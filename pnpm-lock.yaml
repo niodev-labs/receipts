@@ -42,6 +42,16 @@ importers:
       '@scure/base':
         specifier: 2.4.0
         version: 2.4.0
+      '@solana/addresses':
+        specifier: 8.6.0
+        version: 8.6.0(typescript@5.9.3)
+    devDependencies:
+      '@receipts/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
 
 packages:
 

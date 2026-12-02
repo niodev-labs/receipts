@@ -14,11 +14,28 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
+    "build": "tsc -p tsconfig.build.json && esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/cli.js --packages=external --alias:@receipts/sdk=../sdk/src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "verify": "tsx src/cli.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
-    "@scure/base": "2.4.0"
+    "@scure/base": "2.4.0",
+    "@solana/addresses": "8.6.0"
+  },
+  "bin": {
+    "receipts-verify": "./dist/cli.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@receipts/sdk": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/niodev-labs/receipts",
+    "directory": "packages/verifier"
   }
 }
