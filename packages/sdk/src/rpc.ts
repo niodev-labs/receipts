@@ -75,6 +75,14 @@ export class SolanaRpc {
     }
   }
 
+  /** One page of the most recent signatures that touched `address`, newest first. */
+  async getRecentSignatures(address: string, limit: number): Promise<SignatureInfo[]> {
+    return this.call<SignatureInfo[]>("getSignaturesForAddress", [
+      address,
+      { limit, commitment: "finalized" },
+    ]);
+  }
+
   /** Every signature that touched `address`, newest first, following pagination to the end. */
   async getAllSignatures(address: string): Promise<SignatureInfo[]> {
     const all: SignatureInfo[] = [];

@@ -11,6 +11,7 @@ export interface ApiFill {
   fillId: string | null;
   timestamp: string | number;
   slot: number;
+  slotIndex: number;
   instructionIndex: number;
   instructionType: string;
   baseLotsBefore: string;
