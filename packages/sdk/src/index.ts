@@ -1,5 +1,10 @@
 export { fetchTraderHistory, type TraderHistory } from "./history.ts";
 export {
+  fetchJupiterHistory,
+  JUPITER_PERPS_POOL,
+  type JupiterHistory,
+} from "./jupiter.ts";
+export {
   type ApiFill,
   DEFAULT_PHOENIX_API_URL,
   PhoenixApi,
