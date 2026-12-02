@@ -38,7 +38,8 @@ export class PhoenixApiError extends Error {
 export class PhoenixApi {
   constructor(private readonly baseUrl: string = DEFAULT_PHOENIX_API_URL) {}
 
-  private async getJson<T>(path: string, query: Record<string, string>): Promise<T> {
+  /** Returns null on 404, which Phoenix uses for an account it has never seen. */
+  private async getJson<T>(path: string, query: Record<string, string>): Promise<T | null> {
     const url = new URL(path, this.baseUrl);
     for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
     let delayMs = 500;
@@ -49,6 +50,7 @@ export class PhoenixApi {
         delayMs *= 2;
         continue;
       }
+      if (response.status === 404) return null;
       if (!response.ok) {
         throw new PhoenixApiError(
           `GET ${url.pathname} returned HTTP ${response.status}: ${await response.text()}`,
@@ -58,15 +60,24 @@ export class PhoenixApi {
     }
   }
 
-  /** Full trade history of one trader account (PDA), oldest first. */
+  /**
+   * Full trade history of one trader account (PDA), oldest first. A trader
+   * Phoenix does not know ("Trader not found") has no fills.
+   */
   async getAllFills(traderPda: string): Promise<ApiFill[]> {
     const fills: ApiFill[] = [];
     let cursor: string | null = null;
     do {
-      const page: TradeHistoryPage = await this.getJson(
+      const page: TradeHistoryPage | null = await this.getJson(
         `/v1/traders/${encodeURIComponent(traderPda)}/trades_v2`,
         { limit: "1000", ...(cursor ? { cursor } : {}) },
       );
+      if (page === null) {
+        if (cursor !== null) {
+          throw new PhoenixApiError(`trader ${traderPda} disappeared while paging its fills`);
+        }
+        return [];
+      }
       fills.push(...page.data);
       cursor = page.hasMore ? page.nextCursor : null;
     } while (cursor);
