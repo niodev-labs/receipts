@@ -241,3 +241,29 @@ export function rebuildPositions(activity: TraderActivity): Rebuild {
   }
   return { positions, discrepancies, unattributedFunding };
 }
+
+export interface ClosedPositionsSummary {
+  closed: number;
+  winners: number;
+  losers: number;
+  netPnl: bigint;
+  feesQuoteLots: bigint;
+  fundingQuoteLots: bigint;
+}
+
+/**
+ * Totals over closed positions only: an open position has no final PnL yet.
+ * A position that nets exactly zero counts as neither a winner nor a loser.
+ */
+export function summarizeClosedPositions(positions: Position[]): ClosedPositionsSummary {
+  const closed = positions.filter((p) => p.closed);
+  const sum = (pick: (p: Position) => bigint) => closed.reduce((total, p) => total + pick(p), 0n);
+  return {
+    closed: closed.length,
+    winners: closed.filter((p) => p.netPnl > 0n).length,
+    losers: closed.filter((p) => p.netPnl < 0n).length,
+    netPnl: sum((p) => p.netPnl),
+    feesQuoteLots: sum((p) => p.feesQuoteLots),
+    fundingQuoteLots: sum((p) => p.fundingQuoteLots),
+  };
+}
