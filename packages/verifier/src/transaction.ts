@@ -51,7 +51,7 @@ export interface DecodedTransaction {
   invocations: PhoenixInvocation[];
 }
 
-interface ExecutedInstruction {
+export interface ExecutedInstruction {
   path: number[];
   programId: string;
   data: Uint8Array;
@@ -85,7 +85,7 @@ function programIdAt(keys: string[], index: number, signature: string): string {
  * Rebuild execution order and CPI ancestry from top-level instructions and
  * the inner-instruction groups, using `stackHeight` (1 = top level).
  */
-function flattenExecutedInstructions(tx: RpcTransaction): ExecutedInstruction[] {
+export function flattenExecutedInstructions(tx: RpcTransaction): ExecutedInstruction[] {
   const signature = tx.transaction.signatures[0] ?? "<unsigned>";
   const keys = resolveAccountKeys(tx);
   const innerByIndex = new Map<number, RpcCompiledInstruction[]>();
